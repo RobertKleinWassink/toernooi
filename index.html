@@ -1356,7 +1356,7 @@
   <div class="header-inner">
     <div class="header-title">
       <h1>🍊 Oranjebitter Tafeltennistoernooi 2026</h1>
-      <p>8 Vaste Tafels • Max. 40 Spelers • Voorgift op licentieklasse • 1 punt per gewonnen game</p>
+      <p>8 Vaste Tafels • Max. 40 Spelers • Voorgift op licentieklasse • 1 punt per gewonnen game • <span style="opacity:0.85;">v17</span></p>
     </div>
     <div class="header-actions">
       <span class="save-badge" id="saveStatus"><span class="save-dot"></span> Lokaal opgeslagen</span>
@@ -1681,6 +1681,14 @@
 <div id="tableSlipSheet" class="table-slip-sheet"></div>
 
 <div id="mobileTableApp"></div>
+<div id="mobileConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.82); z-index:3000; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#1e293b; border:1px solid #475569; border-radius:14px; max-width:420px; width:100%; padding:20px; color:#f8fafc; box-shadow:0 20px 40px rgba(0,0,0,0.45);">
+    <h3 id="mobConfirmTitle" style="font-size:1.1rem; font-weight:800; margin-bottom:8px;">Uitslag bevestigen</h3>
+    <div id="mobConfirmBody" style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px; font-size:0.95rem; line-height:1.45;"></div>
+    <p id="mobConfirmHint" style="font-size:0.8rem; color:#94a3b8; margin-bottom:16px;">Na bevestigen staat deze uitslag op slot.</p>
+    <div id="mobConfirmActions" style="display:flex; gap:10px; justify-content:flex-end;"></div>
+  </div>
+</div>
 
 <div id="tableQrModal" class="modal-backdrop no-print" onclick="if(event.target===this) closeTableQrModal()">
   <div class="modal-card" style="max-width: 960px;">
@@ -2277,9 +2285,10 @@ function normalizeFinalsScheduleTables() {
     f.rounds.forEach((rMatches, rIdx) => {
       if (!Array.isArray(rMatches)) return;
       const rName = rMatches[0]?.roundName || `Ronde ${rIdx + 1}`;
+      const step = rMatches.length < maxT ? Math.max(1, Math.floor(maxT / rMatches.length)) : 1;
       rMatches.forEach((m, i) => {
         m.isBye = false;
-        m.table = (i % maxT) + 1;
+        m.table = ((i * step) % maxT) + 1;
         m.slotLabel = `${rName} • Tafel ${m.table}`;
       });
     });
@@ -3740,17 +3749,17 @@ function renderPoules() {
 function renderKnockoutMatchRow(category, idx, matchObj, pair) {
   const p1 = pair && pair[0] ? pair[0] : null;
   const p2 = pair && pair[1] ? pair[1] : null;
-  const isBye = false;
-  const hc = (p1 && p2) ? getHandicapInfo(p1, p2) : { points: 0, receiverSide: 0, label: '' };
+  const bothKnown = Boolean(p1 && p2);
+  const hc = bothKnown ? getHandicapInfo(p1, p2) : { points: 0, receiverSide: 0, label: '' };
   const p1Tag = hc.receiverSide === 1 && hc.points > 0 ? ` <span class="badge-handicap">+${hc.points}</span>` : '';
   const p2Tag = hc.receiverSide === 2 && hc.points > 0 ? ` <span class="badge-handicap">+${hc.points}</span>` : '';
 
   const p1Name = p1
     ? `${escapeHtml(p1.name)} <span style="font-size:0.72rem; color:var(--muted);">(L${getLicenseClass(p1.rating)})</span>${p1Tag}`
-    : `<em style="color:var(--muted);">${isBye ? 'Bye (vrij)' : 'Nog onbekend'}</em>`;
+    : `<em style="color:var(--muted);">Nog onbekend</em>`;
   const p2Name = p2
     ? `${escapeHtml(p2.name)} <span style="font-size:0.72rem; color:var(--muted);">(L${getLicenseClass(p2.rating)})</span>${p2Tag}`
-    : `<em style="color:var(--muted);">${isBye ? 'Bye (vrij)' : 'Nog onbekend'}</em>`;
+    : `<em style="color:var(--muted);">Nog onbekend</em>`;
 
   const isBo5 = isFinalMatchObj(matchObj, category);
   const maxWinGames = isBo5 ? 3 : 2;
@@ -3759,10 +3768,10 @@ function renderKnockoutMatchRow(category, idx, matchObj, pair) {
   const s1 = parseInt(matchObj.s1, 10);
   const s2 = parseInt(matchObj.s2, 10);
   const hasAny = (matchObj.s1 !== '' || matchObj.s2 !== '');
-  const done = isValidKnockoutScore(s1, s2, isBo5) || isBye;
-  const invalid = !isBye && hasAny && !isValidKnockoutScore(s1, s2, isBo5);
-  const p1Won = isValidKnockoutScore(s1, s2, isBo5) && (s1 > s2);
-  const p2Won = isValidKnockoutScore(s1, s2, isBo5) && (s2 > s1);
+  const done = bothKnown && isValidKnockoutScore(s1, s2, isBo5);
+  const invalid = bothKnown && hasAny && !isValidKnockoutScore(s1, s2, isBo5);
+  const p1Won = done && (s1 > s2);
+  const p2Won = done && (s2 > s1);
 
   const quickBtns = isBo5
     ? `
@@ -3784,8 +3793,8 @@ function renderKnockoutMatchRow(category, idx, matchObj, pair) {
     ? '⚠️ Best of 5: geldige uitslag is 3-0, 3-1, 3-2, 2-3, 1-3 of 0-3'
     : '⚠️ Best of 3: geldige uitslag is 2-0, 2-1, 1-2 of 0-2';
 
-  const scoreControlsHtml = isBye
-    ? `<span class="badge badge-qual-main">Bye • Direct door</span>`
+  const scoreControlsHtml = !bothKnown
+    ? `<span class="badge badge-qual-place">⏳ Wacht op voorgaande ronde</span>`
     : `
         <div class="score-inputs">
           <input type="number" class="score-input" min="0" max="${maxWinGames}" value="${matchObj.s1}" placeholder="-" onchange="updateFinalScore('${category}', ${idx}, 's1', this.value)">
@@ -3797,9 +3806,7 @@ function renderKnockoutMatchRow(category, idx, matchObj, pair) {
         </div>
     `;
 
-  const tableBadgeHtml = isBye
-    ? `<span class="badge badge-qual-place">Geen tafel (Bye)</span>`
-    : `<span class="badge badge-table">Tafel ${matchObj.table}</span>`;
+  const tableBadgeHtml = `<span class="badge badge-table">Tafel ${matchObj.table}</span>`;
 
   return `
     <div class="match-item ${done ? 'completed' : ''}" style="flex-direction:column; align-items:stretch; gap:5px; ${invalid ? 'background:var(--danger-light); border-color:#fca5a5;' : ''}">
@@ -3864,10 +3871,6 @@ function renderFinals() {
         if (i1.pouleName !== '-' && i2.pouleName !== '-') {
           desc = `${i1.pouleName} nr.${i1.pouleStats?.poulePos || '?'} vs ${i2.pouleName} nr.${i2.pouleStats?.poulePos || '?'}`;
         }
-      } else if (rIdx === 0 && ((p1 && !p2) || (p2 && !p1))) {
-        const solo = p1 || p2;
-        const info = findPlayerPouleInfo(solo.id);
-        desc = `Vrijloting (Bye) • ${info.pouleName} nr.${info.pouleStats?.poulePos || '?'}`;
       }
       return renderKnockoutMatchRow(`round_${rIdx}`, mIdx, { ...m, desc }, pair);
     }).join('');
@@ -4171,8 +4174,7 @@ function renderFinalsTableSlipSheet() {
       const pair = rPairs[i] || [null, null];
       const p1Obj = pair[0];
       const p2Obj = pair[1];
-      const isBye = Boolean((p1Obj && !p2Obj) || (p2Obj && !p1Obj));
-      if (isBye) return;
+
       realItems.push({ m, i, p1Obj, p2Obj });
     });
 
@@ -5634,48 +5636,91 @@ function collectMatchesForTable(tableNum) {
   };
 }
 
+function closeMobileCustomModal() {
+  const modal = document.getElementById('mobileConfirmModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function showMobileCustomNotice(title, messageHtml) {
+  const modal = document.getElementById('mobileConfirmModal');
+  const titleEl = document.getElementById('mobConfirmTitle');
+  const bodyEl = document.getElementById('mobConfirmBody');
+  const hintEl = document.getElementById('mobConfirmHint');
+  const actionsEl = document.getElementById('mobConfirmActions');
+  if (!modal || !titleEl || !bodyEl || !actionsEl) return;
+
+  titleEl.textContent = title;
+  bodyEl.innerHTML = messageHtml;
+  if (hintEl) hintEl.textContent = '';
+  actionsEl.innerHTML = `<button type="button" class="btn btn-primary" style="width:100%;" onclick="closeMobileCustomModal()">Sluiten</button>`;
+  modal.style.display = 'flex';
+}
+
 function submitMobileScore(stage, matchId, s1, s2, p1Name, p2Name, isPreview = false) {
-  if (!confirm(`Uitslag bevestigen voor Tafel ${mobileActiveTable}:
+  const modal = document.getElementById('mobileConfirmModal');
+  const titleEl = document.getElementById('mobConfirmTitle');
+  const bodyEl = document.getElementById('mobConfirmBody');
+  const hintEl = document.getElementById('mobConfirmHint');
+  const actionsEl = document.getElementById('mobConfirmActions');
+  if (!modal || !titleEl || !bodyEl || !actionsEl) return;
 
-${p1Name}  ${s1} – ${s2}  ${p2Name}
+  titleEl.textContent = `🏓 Uitslag bevestigen • Tafel ${mobileActiveTable}`;
+  bodyEl.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700;">
+      <span>${escapeHtml(p1Name)}</span>
+      <span style="background:#2563eb; color:#fff; padding:3px 10px; border-radius:7px; font-size:1.05rem;">${s1} – ${s2}</span>
+      <span>${escapeHtml(p2Name)}</span>
+    </div>
+  `;
+  if (hintEl) hintEl.textContent = 'Na bevestigen staat deze uitslag op slot en wordt hij direct verwerkt.';
+  actionsEl.innerHTML = `
+    <button type="button" class="btn btn-outline" style="background:#334155; color:#f8fafc; border-color:#475569; flex:1;" onclick="closeMobileCustomModal()">Annuleren</button>
+    <button type="button" id="mobConfirmSubmitBtn" class="btn btn-primary" style="background:#16a34a; border-color:#16a34a; flex:1;">✅ Bevestigen</button>
+  `;
+  modal.style.display = 'flex';
 
-Let op: na bevestigen staat deze uitslag op slot.`)) {
-    return;
+  const confirmBtn = document.getElementById('mobConfirmSubmitBtn');
+  if (confirmBtn) {
+    confirmBtn.onclick = function() {
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Opslaan...';
+      const url = (getCfg().syncWebAppUrl || '').trim();
+      if (url) {
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submit_table_score',
+            tafel: mobileActiveTable,
+            code: mobileActiveCode,
+            stage,
+            matchId,
+            s1,
+            s2
+          })
+        })
+          .then(r => r.json())
+          .then(data => {
+            closeMobileCustomModal();
+            if (data && data.ok) {
+              applyLocalMobileScoreLock(stage, matchId, s1, s2);
+              renderMobileTableEntryView(isPreview);
+            } else {
+              showMobileCustomNotice('⚠️ Opslaan mislukt', escapeHtml(data?.error || 'Onbekende fout bij opslaan.'));
+            }
+          })
+          .catch(err => {
+            closeMobileCustomModal();
+            showMobileCustomNotice('⚠️ Netwerkfout', 'Versturen mislukt: ' + escapeHtml(err.message));
+          });
+        return;
+      }
+
+      closeMobileCustomModal();
+      applyLocalMobileScoreLock(stage, matchId, s1, s2);
+      renderMobileTableEntryView(isPreview);
+    };
   }
-
-  const url = (getCfg().syncWebAppUrl || '').trim();
-  if (url) {
-    fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: 'submit_table_score',
-        tafel: mobileActiveTable,
-        code: mobileActiveCode,
-        stage,
-        matchId,
-        s1,
-        s2
-      })
-    })
-      .then(r => r.json())
-      .then(data => {
-        if (data && data.ok) {
-          applyLocalMobileScoreLock(stage, matchId, s1, s2);
-          renderMobileTableEntryView(isPreview);
-        } else {
-          alert('⚠️ Opslaan mislukt: ' + (data?.error || 'Onbekende fout'));
-        }
-      })
-      .catch(err => {
-        alert('⚠️ Netwerkfout bij versturen: ' + err.message);
-      });
-    return;
-  }
-
-  // Lokale opslag (zelfde browser / preview)
-  applyLocalMobileScoreLock(stage, matchId, s1, s2);
-  renderMobileTableEntryView(isPreview);
 }
 
 function applyLocalMobileScoreLock(stage, matchId, s1, s2) {
