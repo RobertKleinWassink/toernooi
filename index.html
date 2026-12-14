@@ -2272,42 +2272,26 @@ function normalizeFinalsScheduleTables() {
   if (!state.finals) return;
   const f = state.finals;
   const maxT = Math.max(2, parseInt(getCfg().totalTables, 10) || 8);
-  const brackets = (state.poules && state.poules.length >= 2) ? resolveTournamentBrackets() : null;
 
   if (Array.isArray(f.rounds)) {
     f.rounds.forEach((rMatches, rIdx) => {
       if (!Array.isArray(rMatches)) return;
       const rName = rMatches[0]?.roundName || `Ronde ${rIdx + 1}`;
-      const rPairs = (brackets && brackets.roundPairsList && brackets.roundPairsList[rIdx]) ? brackets.roundPairsList[rIdx] : [];
-      let realMatchCounter = 0;
-
       rMatches.forEach((m, i) => {
-        const pair = rPairs[i] || [null, null];
-        const hasTwo = Boolean(pair[0] && pair[1]);
-        const isBye = Boolean((pair[0] && !pair[1]) || (pair[1] && !pair[0]));
-        m.isBye = isBye;
-
-        if (hasTwo) {
-          m.table = (realMatchCounter % maxT) + 1;
-          m.slotLabel = `${rName} • Tafel ${m.table}`;
-          realMatchCounter++;
-        } else if (isBye) {
-          m.table = null;
-          m.slotLabel = 'Bye (geen tafel)';
-        } else {
-          m.table = (realMatchCounter % maxT) + 1;
-          m.slotLabel = `${rName} • Tafel ${m.table}`;
-          realMatchCounter++;
-        }
+        m.isBye = false;
+        m.table = (i % maxT) + 1;
+        m.slotLabel = `${rName} • Tafel ${m.table}`;
       });
     });
   }
 
   if (Array.isArray(f.final) && f.final[0]) {
+    f.final[0].isBye = false;
     f.final[0].table = 1;
     f.final[0].slotLabel = 'Finale • Tafel 1';
   }
   if (Array.isArray(f.thirdPlace) && f.thirdPlace[0]) {
+    f.thirdPlace[0].isBye = false;
     f.thirdPlace[0].table = Math.min(maxT, 2);
     f.thirdPlace[0].slotLabel = `3e / 4e plaats • Tafel ${f.thirdPlace[0].table}`;
   }
@@ -3411,8 +3395,6 @@ function ensureKnockoutTreeMatches(r1Pairs) {
 function getKoMatchWinnerAndLoser(matchObj, pair) {
   const p1 = pair && pair[0] ? pair[0] : null;
   const p2 = pair && pair[1] ? pair[1] : null;
-  if (p1 && !p2) return { winner: p1, loser: null, isBye: true };
-  if (p2 && !p1) return { winner: p2, loser: null, isBye: true };
   if (!p1 || !p2 || !matchObj) return { winner: null, loser: null, isBye: false };
 
   const s1 = parseInt(matchObj.s1, 10);
@@ -3758,7 +3740,7 @@ function renderPoules() {
 function renderKnockoutMatchRow(category, idx, matchObj, pair) {
   const p1 = pair && pair[0] ? pair[0] : null;
   const p2 = pair && pair[1] ? pair[1] : null;
-  const isBye = Boolean((p1 && !p2) || (p2 && !p1));
+  const isBye = false;
   const hc = (p1 && p2) ? getHandicapInfo(p1, p2) : { points: 0, receiverSide: 0, label: '' };
   const p1Tag = hc.receiverSide === 1 && hc.points > 0 ? ` <span class="badge-handicap">+${hc.points}</span>` : '';
   const p2Tag = hc.receiverSide === 2 && hc.points > 0 ? ` <span class="badge-handicap">+${hc.points}</span>` : '';
@@ -3779,8 +3761,8 @@ function renderKnockoutMatchRow(category, idx, matchObj, pair) {
   const hasAny = (matchObj.s1 !== '' || matchObj.s2 !== '');
   const done = isValidKnockoutScore(s1, s2, isBo5) || isBye;
   const invalid = !isBye && hasAny && !isValidKnockoutScore(s1, s2, isBo5);
-  const p1Won = isValidKnockoutScore(s1, s2, isBo5) ? (s1 > s2) : Boolean(p1 && !p2);
-  const p2Won = isValidKnockoutScore(s1, s2, isBo5) ? (s2 > s1) : Boolean(p2 && !p1);
+  const p1Won = isValidKnockoutScore(s1, s2, isBo5) && (s1 > s2);
+  const p2Won = isValidKnockoutScore(s1, s2, isBo5) && (s2 > s1);
 
   const quickBtns = isBo5
     ? `
@@ -4993,9 +4975,7 @@ function renderFinalsTablesLiveContent() {
     if (!matchObj) return;
     const p1Obj = pair && pair[0] ? pair[0] : null;
     const p2Obj = pair && pair[1] ? pair[1] : null;
-    const isBye = Boolean((p1Obj && !p2Obj) || (p2Obj && !p1Obj));
-    // Byes krijgen geen wedstrijd en geen tafel toegekend
-    if (isBye) return;
+    const bothKnown = Boolean(p1Obj && p2Obj);
 
     const t = parseInt(matchObj.table, 10) || fallbackTable;
     if (!t || !tablesMap[t]) return;
@@ -5003,8 +4983,8 @@ function renderFinalsTablesLiveContent() {
     const s1 = parseInt(matchObj.s1, 10);
     const s2 = parseInt(matchObj.s2, 10);
     const isBo5 = isFinalMatchObj(matchObj);
-    const played = isValidKnockoutScore(s1, s2, isBo5);
-    const hc = (p1Obj && p2Obj) ? getHandicapInfo(p1Obj, p2Obj) : { points: 0, receiverSide: 0 };
+    const played = bothKnown && isValidKnockoutScore(s1, s2, isBo5);
+    const hc = bothKnown ? getHandicapInfo(p1Obj, p2Obj) : { points: 0, receiverSide: 0 };
 
     tablesMap[t].push({
       orderRank,
@@ -5013,6 +4993,7 @@ function renderFinalsTablesLiveContent() {
       slotLabel: matchObj.slotLabel || '',
       p1: p1Obj ? p1Obj.name : null,
       p2: p2Obj ? p2Obj.name : null,
+      bothKnown,
       hc,
       s1,
       s2,
@@ -5039,13 +5020,17 @@ function renderFinalsTablesLiveContent() {
     totalPlayed += items.filter(x => x.played).length;
 
     let foundNext = false;
+    let hasEarlierUnplayed = false;
     const matchesHtml = items.length === 0
       ? '<div style="color:#64748b; font-size:0.78rem; padding:8px 4px;">Geen wedstrijden ingedeeld op deze tafel.</div>'
       : items.map(item => {
           let isNext = false;
-          if (!item.played && !foundNext) {
+          if (!item.played && item.bothKnown && !foundNext && !hasEarlierUnplayed) {
             isNext = true;
             foundNext = true;
+          }
+          if (!item.played) {
+            hasEarlierUnplayed = true;
           }
 
           const cardStateClass = item.played ? 'played' : (isNext ? 'active-next' : '');
@@ -5053,7 +5038,9 @@ function renderFinalsTablesLiveContent() {
             ? `<span class="ft-status-pill done">✓ ${item.s1}-${item.s2}</span>`
             : (isNext
                 ? `<span class="ft-status-pill now">▶ Nu aan tafel</span>`
-                : `<span class="ft-status-pill wait">Volgt</span>`);
+                : (item.bothKnown
+                    ? `<span class="ft-status-pill wait">Volgt</span>`
+                    : `<span class="ft-status-pill wait">Wacht</span>`));
 
           const p1Tag = item.hc.receiverSide === 1 && item.hc.points > 0 ? `<span class="live-hc-pill">+${item.hc.points}</span>` : '';
           const p2Tag = item.hc.receiverSide === 2 && item.hc.points > 0 ? `<span class="live-hc-pill">+${item.hc.points}</span>` : '';
