@@ -5518,8 +5518,15 @@ function verifyMobileManualPin(e, isPreview = false) {
   }
 }
 
+let mobileShowCompletedPoules = false;
+
+function toggleMobileCompletedPoules(isPreview = false) {
+  mobileShowCompletedPoules = !mobileShowCompletedPoules;
+  renderMobileTableEntryView(isPreview, '', true);
+}
+
 function collectMatchesForTable(tableNum) {
-  const list = [];
+  const pouleMatches = [];
   // 1. Groepswedstrijden aan deze tafel
   (state.poules || []).forEach((poule, pIdx) => {
     if (parseInt(poule.table, 10) !== tableNum) return;
@@ -5535,7 +5542,7 @@ function collectMatchesForTable(tableNum) {
       for (let i = 0; i <= reqGames; i++) {
         scoreOptions.push([reqGames - i, i]);
       }
-      list.push({
+      pouleMatches.push({
         stage: 'poule',
         pouleIdx: pIdx,
         matchId: m.id,
@@ -5552,8 +5559,11 @@ function collectMatchesForTable(tableNum) {
     });
   });
 
-  // 2. Vervolgronde-wedstrijden aan deze tafel (indien groepsfase klaar is)
-  if (areAllPouleMatchesPlayed()) {
+  const allPoulesDone = areAllPouleMatchesPlayed();
+  const koMatches = [];
+
+  // 2. Vervolgronde-wedstrijden aan deze tafel waarbij beide spelers bekend zijn
+  if (allPoulesDone) {
     const brackets = resolveTournamentBrackets();
     if (brackets) {
       (brackets.roundsMeta || []).forEach((rMatches, rIdx) => {
@@ -5565,7 +5575,7 @@ function collectMatchesForTable(tableNum) {
           const s1 = parseInt(m.s1, 10);
           const s2 = parseInt(m.s2, 10);
           const played = isValidBestOf3Score(s1, s2);
-          list.push({
+          koMatches.push({
             stage: 'ko_round',
             rIdx,
             mIdx,
@@ -5590,7 +5600,7 @@ function collectMatchesForTable(tableNum) {
         const s1 = parseInt(finM.s1, 10);
         const s2 = parseInt(finM.s2, 10);
         const played = isValidKnockoutScore(s1, s2, isBo5);
-        list.push({
+        koMatches.push({
           stage: 'final',
           mIdx: 0,
           matchId: finM.id,
@@ -5605,9 +5615,36 @@ function collectMatchesForTable(tableNum) {
           scoreOptions: isBo5 ? [[3, 0], [3, 1], [3, 2], [2, 3], [1, 3], [0, 3]] : [[2, 0], [2, 1], [1, 2], [0, 2]]
         });
       }
+
+      const tpM = state.finals.thirdPlace && state.finals.thirdPlace[0];
+      const tpPair = (brackets.thirdPlacePairs && brackets.thirdPlacePairs[0]) || [null, null];
+      if (tpM && parseInt(tpM.table, 10) === tableNum && tpPair[0] && tpPair[1]) {
+        const s1 = parseInt(tpM.s1, 10);
+        const s2 = parseInt(tpM.s2, 10);
+        const played = isValidBestOf3Score(s1, s2);
+        koMatches.push({
+          stage: 'thirdPlace',
+          mIdx: 0,
+          matchId: tpM.id,
+          title: tpM.label || '3e / 4e plaats',
+          subtitle: 'Best of 3',
+          p1: tpPair[0],
+          p2: tpPair[1],
+          s1: tpM.s1,
+          s2: tpM.s2,
+          played,
+          locked: Boolean(tpM.lockedByPlayer || played),
+          scoreOptions: [[2, 0], [2, 1], [1, 2], [0, 2]]
+        });
+      }
     }
   }
-  return list;
+
+  return {
+    allPoulesDone,
+    pouleMatches,
+    koMatches
+  };
 }
 
 function submitMobileScore(stage, matchId, s1, s2, p1Name, p2Name, isPreview = false) {
@@ -5746,46 +5783,79 @@ function renderMobileTableEntryView(isPreview = false, customError = '', loadedF
     return;
   }
 
-  const matches = collectMatchesForTable(mobileActiveTable);
-  const matchesHtml = matches.length === 0
-    ? `<div class="mob-card" style="text-align:center; color:#94a3b8;">Er staan momenteel geen wedstrijden gepland op Tafel ${mobileActiveTable}.</div>`
-    : matches.map(item => {
-        const hc = getHandicapInfo(item.p1, item.p2);
-        const p1Hc = hc.receiverSide === 1 && hc.points > 0 ? `<span class="badge-handicap">+${hc.points} voorgift</span>` : '';
-        const p2Hc = hc.receiverSide === 2 && hc.points > 0 ? `<span class="badge-handicap">+${hc.points} voorgift</span>` : '';
+  const { allPoulesDone, pouleMatches, koMatches } = collectMatchesForTable(mobileActiveTable);
 
-        const actionArea = item.locked
-          ? `<div class="mob-locked-banner">
-              <span>🔒 Uitslag bevestigd: ${item.s1} – ${item.s2}</span>
-              <span style="font-size:0.74rem; opacity:0.85;">Op slot</span>
-            </div>`
-          : `<div style="font-size:0.76rem; color:#94a3b8; margin-top:6px;">Tik op de eindstand (${escapeHtml(item.p1.name)} – ${escapeHtml(item.p2.name)}):</div>
-             <div class="mob-score-grid">
-               ${item.scoreOptions.map(([sc1, sc2]) =>
-                 `<button type="button" class="mob-score-btn" onclick="submitMobileScore('${item.stage}', '${item.matchId}', ${sc1}, ${sc2}, '${escapeHtml(item.p1.name)}', '${escapeHtml(item.p2.name)}', ${isPreview})">${sc1} – ${sc2}</button>`
-               ).join('')}
-             </div>`;
+  const renderMobileCard = (item) => {
+    const hc = getHandicapInfo(item.p1, item.p2);
+    const p1Hc = hc.receiverSide === 1 && hc.points > 0 ? `<span class="badge-handicap">+${hc.points} voorgift</span>` : '';
+    const p2Hc = hc.receiverSide === 2 && hc.points > 0 ? `<span class="badge-handicap">+${hc.points} voorgift</span>` : '';
 
-        return `
-          <div class="mob-card ${item.locked ? 'locked' : ''}">
-            <div class="mob-match-meta">
-              <span><strong>${escapeHtml(item.title)}</strong></span>
-              <span>${escapeHtml(item.subtitle)}</span>
-            </div>
-            <div class="mob-players">
-              <div class="mob-player-line">
-                <span>${escapeHtml(item.p1.name)} <small style="color:#94a3b8;">(L${getLicenseClass(item.p1.rating)})</small></span>
-                ${p1Hc}
-              </div>
-              <div class="mob-player-line">
-                <span>${escapeHtml(item.p2.name)} <small style="color:#94a3b8;">(L${getLicenseClass(item.p2.rating)})</small></span>
-                ${p2Hc}
-              </div>
-            </div>
-            ${actionArea}
+    const actionArea = item.locked
+      ? `<div class="mob-locked-banner">
+          <span>🔒 Uitslag bevestigd: ${item.s1} – ${item.s2}</span>
+          <span style="font-size:0.74rem; opacity:0.85;">Op slot</span>
+        </div>`
+      : `<div style="font-size:0.76rem; color:#94a3b8; margin-top:6px;">Tik op de eindstand (${escapeHtml(item.p1.name)} – ${escapeHtml(item.p2.name)}):</div>
+         <div class="mob-score-grid">
+           ${item.scoreOptions.map(([sc1, sc2]) =>
+             `<button type="button" class="mob-score-btn" onclick="submitMobileScore('${item.stage}', '${item.matchId}', ${sc1}, ${sc2}, '${escapeHtml(item.p1.name)}', '${escapeHtml(item.p2.name)}', ${isPreview})">${sc1} – ${sc2}</button>`
+           ).join('')}
+         </div>`;
+
+    return `
+      <div class="mob-card ${item.locked ? 'locked' : ''}">
+        <div class="mob-match-meta">
+          <span><strong>${escapeHtml(item.title)}</strong></span>
+          <span>${escapeHtml(item.subtitle)}</span>
+        </div>
+        <div class="mob-players">
+          <div class="mob-player-line">
+            <span>${escapeHtml(item.p1.name)} <small style="color:#94a3b8;">(L${getLicenseClass(item.p1.rating)})</small></span>
+            ${p1Hc}
           </div>
-        `;
-      }).join('');
+          <div class="mob-player-line">
+            <span>${escapeHtml(item.p2.name)} <small style="color:#94a3b8;">(L${getLicenseClass(item.p2.rating)})</small></span>
+            ${p2Hc}
+          </div>
+        </div>
+        ${actionArea}
+      </div>
+    `;
+  };
+
+  let matchesHtml = '';
+  let phaseLabel = 'Groepsfase • Uitslagen invullen';
+
+  if (allPoulesDone) {
+    phaseLabel = '🏆 Vervolgronde (Knock-out) • Uitslagen invullen';
+    const sortedKo = [...koMatches].sort((a, b) => Number(a.locked) - Number(b.locked));
+    if (sortedKo.length === 0) {
+      matchesHtml = `
+        <div class="mob-card" style="text-align:center; padding:22px 16px;">
+          <p style="font-weight:700; margin-bottom:6px;">⏳ Nog geen bekende vervolgwedstrijd op Tafel ${mobileActiveTable}</p>
+          <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px;">Zodra de voorgaande ronde is afgerond, verschijnt de volgende wedstrijd voor Tafel ${mobileActiveTable} hier automatisch.</p>
+          <button type="button" class="btn btn-primary btn-sm" onclick="refreshMobileTableData(${isPreview})">🔄 Nu controleren</button>
+        </div>
+      `;
+    } else {
+      matchesHtml = sortedKo.map(renderMobileCard).join('');
+    }
+
+    if (pouleMatches.length > 0) {
+      matchesHtml += `
+        <div style="margin-top:14px; text-align:center;">
+          <button type="button" class="btn btn-outline btn-sm" style="background:#1e293b; color:#cbd5e1; border-color:#334155;" onclick="toggleMobileCompletedPoules(${isPreview})">
+            ${mobileShowCompletedPoules ? '▲ Verberg groepswedstrijden' : `▼ Toon afgeronde groepswedstrijden (${pouleMatches.length})`}
+          </button>
+        </div>
+        ${mobileShowCompletedPoules ? `<div style="margin-top:10px; opacity:0.85;">${pouleMatches.map(renderMobileCard).join('')}</div>` : ''}
+      `;
+    }
+  } else {
+    matchesHtml = pouleMatches.length === 0
+      ? `<div class="mob-card" style="text-align:center; color:#94a3b8;">Er staan momenteel geen wedstrijden gepland op Tafel ${mobileActiveTable}.</div>`
+      : pouleMatches.map(renderMobileCard).join('');
+  }
 
   appEl.innerHTML = `
     ${previewBanner}
@@ -5794,7 +5864,7 @@ function renderMobileTableEntryView(isPreview = false, customError = '', loadedF
         <h1>🏓 Tafel ${mobileActiveTable}</h1>
         <button type="button" class="btn btn-header btn-sm" onclick="refreshMobileTableData(${isPreview})">🔄 Ververs</button>
       </div>
-      <p>${escapeHtml(cfg.tournamentName)} • Uitslagen invullen</p>
+      <p>${escapeHtml(cfg.tournamentName)} • ${phaseLabel}</p>
     </div>
     ${matchesHtml}
   `;
@@ -5848,6 +5918,11 @@ if (tafelQuery && !isNaN(parseInt(tafelQuery, 10))) {
   const tNum = parseInt(tafelQuery, 10);
   enterMobileTableMode(tNum, codeQuery, false);
   refreshMobileTableData(false);
+  setInterval(() => {
+    if (document.body.classList.contains('mobile-table-mode') && mobileActiveTable) {
+      refreshMobileTableData(false);
+    }
+  }, 6000);
 } else {
   renderAll();
   startDesktopCloudPolling();
