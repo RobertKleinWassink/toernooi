@@ -1760,8 +1760,8 @@ const DEFAULT_CONFIG = {
   colorCard: '#ffffff',
   colorRulesBg: '#ffedd5',
   colorText: '#1e293b',
-  syncWebAppUrl: '',
-  publicAppUrl: '',
+  syncWebAppUrl: 'https://script.google.com/macros/s/AKfycbwa6v5BZLdpZsmUtgygS8M2bjqe4HgrPm_ocd7cCm-5K1R7W5zfxFMq-NIu3b8CGBku/exec',
+  publicAppUrl: 'https://robertkleinwassink.github.io/toernooi/',
   tablePins: {
     1: '1842', 2: '2957', 3: '3614', 4: '4729',
     5: '5381', 6: '6495', 7: '7138', 8: '8562'
@@ -2071,6 +2071,9 @@ function saveTournamentSettings(e) {
     finalBestOf: (parseInt(document.getElementById('cfgFinalBestOf')?.value, 10) === 3) ? 3 : 5,
     rotationSeconds: Math.max(3, parseInt(document.getElementById('cfgRotationSeconds')?.value, 10) || 15),
     adminPin: (document.getElementById('cfgAdminPin')?.value || '').trim() || '1234',
+    syncWebAppUrl: prev.syncWebAppUrl || '',
+    publicAppUrl: prev.publicAppUrl || DEFAULT_CONFIG.publicAppUrl,
+    tablePins: prev.tablePins || { ...DEFAULT_CONFIG.tablePins },
     colorTheme: pendingThemeKey,
     ...(COLOR_PRESETS[pendingThemeKey] || COLOR_PRESETS.orange)
   };
@@ -2161,7 +2164,13 @@ function clearAllPouleResults() {
 }
 
 function resetTournamentSettingsToDefault() {
-  state.config = { ...DEFAULT_CONFIG };
+  const prev = getCfg();
+  state.config = {
+    ...DEFAULT_CONFIG,
+    syncWebAppUrl: prev.syncWebAppUrl || '',
+    publicAppUrl: prev.publicAppUrl || DEFAULT_CONFIG.publicAppUrl,
+    tablePins: prev.tablePins || { ...DEFAULT_CONFIG.tablePins }
+  };
   normalizeFinalsScheduleTables();
   saveState();
   renderAll();
@@ -2331,7 +2340,9 @@ function loadState() {
         poules: Array.isArray(parsed.poules) ? parsed.poules : [],
         config: {
           ...savedCfg,
-          ...(parsed.config && typeof parsed.config === 'object' ? parsed.config : {})
+          ...(parsed.config && typeof parsed.config === 'object' ? parsed.config : {}),
+          syncWebAppUrl: ((parsed.config && parsed.config.syncWebAppUrl) || savedCfg.syncWebAppUrl || DEFAULT_CONFIG.syncWebAppUrl).trim(),
+          publicAppUrl: ((parsed.config && parsed.config.publicAppUrl) || savedCfg.publicAppUrl || DEFAULT_CONFIG.publicAppUrl).trim()
         },
         finals: {
           ...state.finals,
@@ -5260,7 +5271,9 @@ function getTableEntryUrl(tableNum) {
   const pin = (cfg.tablePins && cfg.tablePins[tableNum]) || '';
   const base = (cfg.publicAppUrl || window.location.href.split('?')[0].split('#')[0]).trim();
   const sep = base.includes('?') ? '&' : '?';
-  return `${base}${sep}tafel=${tableNum}&code=${encodeURIComponent(pin)}`;
+  const syncUrl = (cfg.syncWebAppUrl || '').trim();
+  const syncParam = syncUrl ? `&sync=${encodeURIComponent(syncUrl)}` : '';
+  return `${base}${sep}tafel=${tableNum}&code=${encodeURIComponent(pin)}${syncParam}`;
 }
 
 function getQrImageUrl(targetUrl) {
@@ -5824,6 +5837,13 @@ if (ensureTablePins()) {
 const urlParams = new URLSearchParams(window.location.search);
 const tafelQuery = urlParams.get('tafel');
 const codeQuery = urlParams.get('code') || '';
+const syncQuery = (urlParams.get('sync') || '').trim();
+if (syncQuery) {
+  state.config.syncWebAppUrl = syncQuery;
+  try {
+    localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(state.config));
+  } catch (_) {}
+}
 if (tafelQuery && !isNaN(parseInt(tafelQuery, 10))) {
   const tNum = parseInt(tafelQuery, 10);
   enterMobileTableMode(tNum, codeQuery, false);
