@@ -5675,7 +5675,7 @@ function applyLocalMobileScoreLock(stage, matchId, s1, s2) {
   saveState();
 }
 
-function renderMobileTableEntryView(isPreview = false, customError = '') {
+function renderMobileTableEntryView(isPreview = false, customError = '', loadedFromCloud = false) {
   const appEl = document.getElementById('mobileTableApp');
   if (!appEl) return;
   ensureTablePins();
@@ -5714,6 +5714,9 @@ function renderMobileTableEntryView(isPreview = false, customError = '') {
   }
 
   if (!state.generated) {
+    const srcInfo = loadedFromCloud
+      ? 'Verbonden met Google Sheet, maar in het schema staat <code>generated = false</code> (klik op de laptop op <strong>Verdeel in Groepen en Start</strong>).'
+      : 'Nog niet verbonden met Google Sheet (vul op de laptop de Web-app URL in onder <strong>Tafel-invoer (QR)</strong> en klik op opslaan).';
     appEl.innerHTML = `
       ${previewBanner}
       <div class="mob-header">
@@ -5722,8 +5725,9 @@ function renderMobileTableEntryView(isPreview = false, customError = '') {
       </div>
       <div class="mob-card" style="text-align:center; padding:24px;">
         <p style="font-weight:700; margin-bottom:8px;">Het toernooischema is nog niet gestart.</p>
-        <p style="font-size:0.84rem; color:#94a3b8;">Wacht tot de wedstrijdtafel de groepen heeft ingedeeld en tik dan op Vernieuwen.</p>
-        <button type="button" class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="refreshMobileTableData(${isPreview})">🔄 Vernieuwen</button>
+        <p style="font-size:0.84rem; color:#94a3b8; margin-bottom:10px;">${srcInfo}</p>
+        ${customError ? `<p style="font-size:0.8rem; color:#f87171; font-weight:700; margin-bottom:10px;">⚠️ ${escapeHtml(customError)}</p>` : ''}
+        <button type="button" class="btn btn-primary btn-sm" onclick="refreshMobileTableData(${isPreview})">🔄 Vernieuwen</button>
       </div>
     `;
     return;
@@ -5784,26 +5788,31 @@ function renderMobileTableEntryView(isPreview = false, customError = '') {
 }
 
 function refreshMobileTableData(isPreview = false) {
-  const url = (getCfg().syncWebAppUrl || '').trim();
+  const qSync = new URLSearchParams(window.location.search).get('sync') || '';
+  const url = ((getCfg().syncWebAppUrl || qSync) || '').trim();
   if (url && mobileActiveTable) {
     fetch(`${url}${url.includes('?') ? '&' : '?'}tafel=${mobileActiveTable}&code=${encodeURIComponent(mobileActiveCode)}&_t=${Date.now()}`)
       .then(r => r.json())
       .then(data => {
         if (data && data.ok && data.state) {
+          const mergedUrl = (data.state.config && data.state.config.syncWebAppUrl) || url;
           state = {
             ...state,
             ...data.state,
-            config: { ...DEFAULT_CONFIG, ...(data.state.config || {}), syncWebAppUrl: url }
+            config: { ...DEFAULT_CONFIG, ...(data.state.config || {}), syncWebAppUrl: mergedUrl }
           };
-          renderMobileTableEntryView(isPreview);
+          try {
+            localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(state.config));
+          } catch (_) {}
+          renderMobileTableEntryView(isPreview, '', true);
         } else {
-          renderMobileTableEntryView(isPreview, data?.error || '');
+          renderMobileTableEntryView(isPreview, data?.error || 'Geen geldige reactie van Google Sheet.', true);
         }
       })
-      .catch(() => renderMobileTableEntryView(isPreview));
+      .catch(err => renderMobileTableEntryView(isPreview, 'Verbinding met Google Sheet mislukt: ' + err.message, false));
   } else {
     loadState();
-    renderMobileTableEntryView(isPreview);
+    renderMobileTableEntryView(isPreview, '', false);
   }
 }
 
