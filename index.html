@@ -1356,7 +1356,7 @@
   <div class="header-inner">
     <div class="header-title">
       <h1>🍊 Oranjebitter Tafeltennistoernooi 2026</h1>
-      <p>8 Vaste Tafels • Max. 40 Spelers • Voorgift op licentieklasse • 1 punt per gewonnen game • <span style="opacity:0.85;">v17</span></p>
+      <p>8 Vaste Tafels • Max. 40 Spelers • Voorgift op licentieklasse • 1 punt per gewonnen game • <span style="opacity:0.85;">v18</span></p>
     </div>
     <div class="header-actions">
       <span class="save-badge" id="saveStatus"><span class="save-dot"></span> Lokaal opgeslagen</span>
@@ -5362,13 +5362,18 @@ function unlockPouleMatch(pouleIdx, matchId) {
 let cloudPushTimer = null;
 let cloudPollTimer = null;
 let isSyncingNow = false;
+let isPushingToCloud = false;
+let lastLocalMutationAt = 0;
 
 function pushStateToCloudIfConfigured(showFeedback = false) {
   const url = (getCfg().syncWebAppUrl || '').trim();
   const statusEl = document.getElementById('cloudSyncStatusText');
   if (!url) return;
+  lastLocalMutationAt = Date.now();
+  isPushingToCloud = true;
   if (cloudPushTimer) clearTimeout(cloudPushTimer);
   cloudPushTimer = setTimeout(() => {
+    lastLocalMutationAt = Date.now();
     fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -5376,6 +5381,8 @@ function pushStateToCloudIfConfigured(showFeedback = false) {
     })
       .then(r => r.json())
       .then(data => {
+        isPushingToCloud = false;
+        lastLocalMutationAt = Date.now();
         if (showFeedback && statusEl) {
           if (data && data.ok) {
             statusEl.style.color = 'var(--success)';
@@ -5387,13 +5394,14 @@ function pushStateToCloudIfConfigured(showFeedback = false) {
         }
       })
       .catch(err => {
+        isPushingToCloud = false;
         console.warn('Cloud sync push mislukt:', err);
         if (showFeedback && statusEl) {
           statusEl.style.color = 'var(--danger)';
           statusEl.textContent = '⚠️ Verzenden mislukt: ' + err.message;
         }
       });
-  }, 300);
+  }, 150);
 }
 
 async function syncNowFromCloud(showFeedback = false) {
@@ -5406,11 +5414,19 @@ async function syncNowFromCloud(showFeedback = false) {
     }
     return;
   }
+  if (!showFeedback) {
+    if (isPushingToCloud || (Date.now() - lastLocalMutationAt) < 8000) return;
+    if (document.getElementById('settingsModal')?.classList.contains('open')) return;
+  }
   if (isSyncingNow) return;
   isSyncingNow = true;
+  const pullStartedAt = Date.now();
   try {
     const resp = await fetch(url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now());
     const data = await resp.json();
+    if (!showFeedback && (isPushingToCloud || lastLocalMutationAt > pullStartedAt)) {
+      return;
+    }
     if (data && data.ok && data.state && Array.isArray(data.state.players)) {
       state = {
         ...state,
@@ -5420,6 +5436,7 @@ async function syncNowFromCloud(showFeedback = false) {
       normalizeFinalsScheduleTables();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(state.config));
       } catch (_) {}
       renderAll();
       refreshOpenLiveBoardIfVisible();
