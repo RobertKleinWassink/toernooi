@@ -1348,6 +1348,192 @@
     }
   }
 
+  /* Read-Only Player Overview Mode (?overzicht=1) */
+  body.readonly-overview-mode {
+    background: #0f172a;
+    color: #f8fafc;
+    padding-bottom: 36px;
+  }
+  body.readonly-overview-mode header,
+  body.readonly-overview-mode .container,
+  body.readonly-overview-mode .modal-backdrop,
+  body.readonly-overview-mode .live-board-overlay,
+  body.readonly-overview-mode #mobileTableApp {
+    display: none !important;
+  }
+  #readonlyOverviewApp {
+    display: none;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 14px 40px 14px;
+  }
+  body.readonly-overview-mode #readonlyOverviewApp {
+    display: block;
+  }
+  .ro-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .ro-tab-btn {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    padding: 9px 6px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .ro-tab-btn.active {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: #ffffff;
+  }
+  .ro-search-input {
+    width: 100%;
+    padding: 11px 14px !important;
+    border-radius: 10px !important;
+    border: 1.5px solid #334155 !important;
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    font-size: 1rem !important;
+    margin-bottom: 10px;
+  }
+  .ro-search-input:focus {
+    border-color: #3b82f6 !important;
+    outline: none;
+  }
+  .ro-player-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 3px;
+  }
+  .ro-player-chip:hover,
+  .ro-player-chip.selected {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: #ffffff;
+  }
+  .ro-readonly-badge {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid #38bdf8;
+    color: #7dd3fc;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .ro-match-card {
+    background: #0f172a;
+    border: 1px solid #273549;
+    border-radius: 9px;
+    padding: 9px 11px;
+    margin-bottom: 7px;
+    font-size: 0.84rem;
+  }
+  .ro-match-card.done {
+    border-left: 3px solid #22c55e;
+  }
+  .ro-match-card.upcoming {
+    border-left: 3px solid #3b82f6;
+  }
+  .ro-match-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.73rem;
+    color: #94a3b8;
+    margin-bottom: 4px;
+    gap: 6px;
+  }
+  .ro-match-names {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .ro-score-pill {
+    background: #334155;
+    color: #f8fafc;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .ro-score-pill.done {
+    background: #16a34a;
+  }
+  .qr-poster-print-sheet {
+    display: none;
+  }
+  @media print {
+    body.printing-qr-poster .table-slip-sheet,
+    body.printing-qr-poster .attendance-print-sheet,
+    body.printing-qr-poster .qr-print-sheet {
+      display: none !important;
+    }
+    body.printing-qr-poster .qr-poster-print-sheet {
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 92vh;
+      padding: 16mm;
+      border: 3px solid #0f172a;
+      border-radius: 14px;
+    }
+    .qr-poster-print-sheet h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .qr-poster-print-sheet h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 14px;
+    }
+    .qr-poster-print-sheet img {
+      width: 300px;
+      height: 300px;
+      margin: 14px auto;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      background: #fff;
+    }
+    .qr-poster-print-sheet p {
+      font-size: 1.05rem;
+      color: #334155;
+      max-width: 560px;
+      margin: 6px auto;
+    }
+    .qr-poster-print-sheet .qr-poster-url {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 12px;
+      word-break: break-all;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1389,6 +1575,17 @@
     </button>
   </div>
 
+  <div id="groupSwitcherBar" class="group-switcher-bar no-print" style="display:none;">
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <span style="font-weight:700; font-size:0.95rem;">Selecteer Poule:</span>
+      <div class="group-toggle">
+        <button id="btnSelectGroupA" class="group-btn active-a" onclick="selectGroup('A')">🏆 A-Poule</button>
+        <button id="btnSelectGroupB" class="group-btn" onclick="selectGroup('B')">🥈 B-Poule</button>
+      </div>
+    </div>
+    <div id="groupInfoText" style="font-size:0.86rem; color:var(--muted);"></div>
+  </div>
+
   <div id="tab-players" class="tab-panel active">
     <div class="grid-2">
       <div class="card">
@@ -1414,7 +1611,7 @@
           <textarea id="bulkInput" rows="4" style="width:100%; margin-bottom:8px;" placeholder="Daan Bakker, 1601&#10;Sophie Visser, 1156&#10;Bram Meijer, 849"></textarea>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button type="button" class="btn btn-outline btn-sm" onclick="bulkAddPlayers()">Lijst importeren</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="loadSamplePlayers()">Voorbeeldlijst laden (32 spelers)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="loadSampleBtn" onclick="loadSamplePlayers()">Voorbeeldlijst laden</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="clearAllPlayers()">Alles wissen</button>
           </div>
         </div>
@@ -1512,6 +1709,24 @@
           <input type="text" id="cfgTournamentName" required>
         </div>
         <div class="form-group">
+          <label for="cfgHandicapEnabled" style="white-space:nowrap;">Spelen met voorgift (J/N)</label>
+          <select id="cfgHandicapEnabled" onchange="toggleHandicapSectionUI()">
+            <option value="yes">Ja — voorgift instellen voor 8 niveaus</option>
+            <option value="no">Nee — zonder voorgift</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cfgSplitABEnabled" style="white-space:nowrap;">Splitsen in A- &amp; B-Poule (J/N)</label>
+          <select id="cfgSplitABEnabled" onchange="toggleSplitABSectionUI()">
+            <option value="no">Nee — 1 gezamenlijke poule</option>
+            <option value="yes">Ja — A-Poule (sterkste) &amp; B-Poule</option>
+          </select>
+        </div>
+        <div id="splitABCapacityGroup" class="form-group" style="grid-column: span 2; display:none;">
+          <label for="cfgGroupACapacity" style="white-space:nowrap;">Aantal spelers in A-Poule (rest gaat naar B-Poule)</label>
+          <input type="number" id="cfgGroupACapacity" min="4" max="200" required>
+        </div>
+        <div class="form-group">
           <label for="cfgTotalTables" style="white-space:nowrap;">Aantal tafels</label>
           <input type="number" id="cfgTotalTables" min="2" max="32" required>
         </div>
@@ -1563,42 +1778,48 @@
         </div>
       </div>
 
-      <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:16px;">
-        <div style="margin-bottom:10px;">
-          <h3 style="font-size:0.95rem; font-weight:800; color:var(--text);">🎯 Voorgiftpunten per verschil in licentieklasse (1 t/m 8 klassen)</h3>
-          <span style="font-size:0.78rem; color:var(--muted);">Licentieklasse = rating &divide; 100 naar beneden afgerond (bijv. 1601 = licentie 16, 1599 = licentie 15, 849 = licentie 8). Bij meer dan 8 klassen verschil geldt het aantal punten van 8 klassen.</span>
+      <div id="handicapSettingsSection" style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <h3 style="font-size:0.95rem; font-weight:800; color:var(--text);">🎯 Voorgiftpunten per verschil in licentieklasse (1 t/m 8 klassen)</h3>
+            <span style="font-size:0.78rem; color:var(--muted);">Licentieklasse = rating &divide; stapgrootte naar beneden afgerond. Bij meer dan 8 klassen verschil geldt het aantal punten van 8 klassen.</span>
+          </div>
+          <div class="form-group" style="min-width:150px;">
+            <label for="cfgLicenseStep" style="white-space:nowrap;">Stapgrootte klasse (rating)</label>
+            <input type="number" id="cfgLicenseStep" min="25" max="500" step="25" required>
+          </div>
         </div>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap:10px;">
           <div class="form-group">
-            <label for="cfgHc1" style="white-space:nowrap;">1 klasse</label>
+            <label for="cfgHc1" style="white-space:nowrap;">Niveau 1</label>
             <input type="number" id="cfgHc1" min="0" max="15" required>
           </div>
           <div class="form-group">
-            <label for="cfgHc2" style="white-space:nowrap;">2 klassen</label>
+            <label for="cfgHc2" style="white-space:nowrap;">Niveau 2</label>
             <input type="number" id="cfgHc2" min="0" max="15" required>
           </div>
           <div class="form-group">
-            <label for="cfgHc3" style="white-space:nowrap;">3 klassen</label>
+            <label for="cfgHc3" style="white-space:nowrap;">Niveau 3</label>
             <input type="number" id="cfgHc3" min="0" max="15" required>
           </div>
           <div class="form-group">
-            <label for="cfgHc4" style="white-space:nowrap;">4 klassen</label>
+            <label for="cfgHc4" style="white-space:nowrap;">Niveau 4</label>
             <input type="number" id="cfgHc4" min="0" max="15" required>
           </div>
           <div class="form-group">
-            <label for="cfgHc5" style="white-space:nowrap;">5 klassen</label>
+            <label for="cfgHc5" style="white-space:nowrap;">Niveau 5</label>
             <input type="number" id="cfgHc5" min="0" max="15" required>
           </div>
           <div class="form-group">
-            <label for="cfgHc6" style="white-space:nowrap;">6 klassen</label>
+            <label for="cfgHc6" style="white-space:nowrap;">Niveau 6</label>
             <input type="number" id="cfgHc6" min="0" max="15" required>
           </div>
           <div class="form-group">
-            <label for="cfgHc7" style="white-space:nowrap;">7 klassen</label>
+            <label for="cfgHc7" style="white-space:nowrap;">Niveau 7</label>
             <input type="number" id="cfgHc7" min="0" max="15" required>
           </div>
           <div class="form-group">
-            <label for="cfgHc8" style="white-space:nowrap;">8 klassen</label>
+            <label for="cfgHc8" style="white-space:nowrap;">Niveau 8</label>
             <input type="number" id="cfgHc8" min="0" max="15" required>
           </div>
         </div>
@@ -1681,6 +1902,7 @@
 <div id="tableSlipSheet" class="table-slip-sheet"></div>
 
 <div id="mobileTableApp"></div>
+<div id="readonlyOverviewApp"></div>
 <div id="mobileConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.82); z-index:3000; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#1e293b; border:1px solid #475569; border-radius:14px; max-width:420px; width:100%; padding:20px; color:#f8fafc; box-shadow:0 20px 40px rgba(0,0,0,0.45);">
     <h3 id="mobConfirmTitle" style="font-size:1.1rem; font-weight:800; margin-bottom:8px;">Uitslag bevestigen</h3>
@@ -1728,17 +1950,23 @@
       </div>
     </div>
 
+    <div id="readonlyQrBannerContainer" style="margin-bottom:16px;"></div>
     <div id="tableQrGridContainer"></div>
   </div>
 </div>
 
 <div id="qrPrintSheet" class="qr-print-sheet"></div>
+<div id="qrPosterPrintSheet" class="qr-poster-print-sheet"></div>
 
 <script>
-const STORAGE_KEY = 'tt_oranjebitter_v1';
-const STORAGE_CONFIG_KEY = 'tt_oranjebitter_config_v1';
+const STORAGE_KEY = 'tt_unified_v1';
+const STORAGE_CONFIG_KEY = 'tt_unified_config_v1';
 
 const DEFAULT_CONFIG = {
+  tournamentFormat: 'single_pool', // 'single_pool' | 'ab_poules'
+  handicapEnabled: true,
+  splitABEnabled: false,
+  groupACapacity: 20,
   tournamentName: 'Oranjebitter Tafeltennistoernooi 2026',
   totalTables: 8,
   numGroups: 8,
@@ -1751,6 +1979,7 @@ const DEFAULT_CONFIG = {
   finalBestOf: 5,
   rotationSeconds: 15,
   adminPin: '1234',
+  licenseStep: 100,
   hc1: 2,
   hc2: 3,
   hc3: 4,
@@ -1843,6 +2072,7 @@ let state = {
   config: { ...DEFAULT_CONFIG },
   players: [],
   generated: false,
+  selectedGroup: 'A',
   poules: [],
   finals: {
     qf: [],
@@ -1858,7 +2088,8 @@ let state = {
 // rating 1601 -> licentie 16, 1599 -> licentie 15, 1501 -> licentie 15, 849 -> licentie 8
 function getLicenseClass(rating) {
   const r = Math.max(0, parseInt(rating, 10) || 0);
-  return Math.floor(r / 100);
+  const step = Math.max(1, parseInt(getCfg().licenseStep, 10) || 100);
+  return Math.floor(r / step);
 }
 
 // Voorgift berekenen tussen twee spelers op basis van het verschil in licentieklasse (1 t/m 8 klassen)
@@ -2008,8 +2239,14 @@ function applyTournamentSettingsUI() {
     const finFmt = (parseInt(cfg.finalBestOf, 10) === 3) ? 'Best of 3' : 'Best of 5';
     const thirdTxt = cfg.hasThirdPlaceMatch ? ' • Wel 3e/4e plaats' : ' • Geen 3e/4e plaats';
     const hcSummary = [1, 2, 3, 4, 5, 6, 7, 8].map(k => `${k} kl: +${cfg['hc' + k]}`).join(' | ');
+    const opzetLabel = cfg.splitABEnabled
+      ? ` Gesplitst in <strong>A-Poule</strong> &amp; <strong>B-Poule</strong> (max. A: ${cfg.groupACapacity || 20} spelers • <strong>${nGroups} groepen</strong> op tafels 1–${maxT})`
+      : ` 1 gezamenlijk toernooi (<strong>Groep 1 t/m ${nGroups}</strong> op tafels 1–${maxT})`;
+    const hcPart = cfg.handicapEnabled === false
+      ? ' • <strong>Voorgift:</strong> Uit'
+      : ` • <strong>Voorgift:</strong> ${hcSummary}`;
     rulesBar.innerHTML = `
-      <div><strong>Opzet &amp; Voorgift:</strong> 1 gezamenlijk toernooi (<strong>Groep 1 t/m ${nGroups}</strong> op tafels 1–${maxT}) • <strong>Voorgift:</strong> ${hcSummary}</div>
+      <div><strong>Opzet &amp; Voorgift:</strong>${opzetLabel}${hcPart}</div>
       <div><strong>Telling:</strong> Groep van 4 = <strong>altijd ${cfg.gamesForFour} games</strong> | Groep van 5+ = <strong>altijd ${cfg.gamesForOther} games</strong> • <strong>Vervolgronde = Best of 3</strong>, <strong>Finale = ${finFmt}</strong>${thirdTxt} • <strong>${ptsLabel}</strong> • Bij gelijke punten telt <strong>onderling resultaat</strong></div>
     `;
   }
@@ -2031,6 +2268,10 @@ function applyTournamentSettingsUI() {
     const el = document.getElementById(id);
     if (el) el.value = v;
   };
+  setVal('cfgHandicapEnabled', cfg.handicapEnabled === false ? 'no' : 'yes');
+  setVal('cfgSplitABEnabled', cfg.splitABEnabled ? 'yes' : 'no');
+  setVal('cfgGroupACapacity', Math.max(4, parseInt(cfg.groupACapacity, 10) || 20));
+  toggleSplitABSectionUI();
   setVal('cfgTournamentName', titleText);
   setVal('cfgTotalTables', maxT);
   setVal('cfgNumGroups', nGroups);
@@ -2044,9 +2285,11 @@ function applyTournamentSettingsUI() {
   setVal('cfgRotationSeconds', Math.max(3, parseInt(cfg.rotationSeconds, 10) || 15));
   setVal('cfgAdminPin', String(cfg.adminPin || '1234'));
 
+  setVal('cfgLicenseStep', Math.max(1, parseInt(cfg.licenseStep, 10) || 100));
   for (let k = 1; k <= 8; k++) {
     setVal('cfgHc' + k, Math.max(0, parseInt(cfg['hc' + k], 10) ?? DEFAULT_CONFIG['hc' + k]));
   }
+  toggleHandicapSectionUI();
 
   const activeTheme = COLOR_PRESETS[cfg.colorTheme] ? cfg.colorTheme : 'orange';
   updateThemeButtonsUI(activeTheme);
@@ -2067,6 +2310,9 @@ function saveTournamentSettings(e) {
   if (e && e.preventDefault) e.preventDefault();
   const prev = getCfg();
   const next = {
+    handicapEnabled: document.getElementById('cfgHandicapEnabled')?.value !== 'no',
+    splitABEnabled: document.getElementById('cfgSplitABEnabled')?.value === 'yes',
+    groupACapacity: Math.max(4, parseInt(document.getElementById('cfgGroupACapacity')?.value, 10) || 20),
     tournamentName: (document.getElementById('cfgTournamentName')?.value || '').trim() || DEFAULT_CONFIG.tournamentName,
     totalTables: Math.max(2, parseInt(document.getElementById('cfgTotalTables')?.value, 10) || 8),
     numGroups: Math.max(2, Math.min(16, parseInt(document.getElementById('cfgNumGroups')?.value, 10) || 8)),
@@ -2085,6 +2331,8 @@ function saveTournamentSettings(e) {
     colorTheme: pendingThemeKey,
     ...(COLOR_PRESETS[pendingThemeKey] || COLOR_PRESETS.orange)
   };
+  const stepVal = parseInt(document.getElementById('cfgLicenseStep')?.value, 10);
+  next.licenseStep = isNaN(stepVal) ? DEFAULT_CONFIG.licenseStep : Math.max(1, Math.min(1000, stepVal));
   for (let k = 1; k <= 8; k++) {
     const rawVal = parseInt(document.getElementById('cfgHc' + k)?.value, 10);
     next['hc' + k] = isNaN(rawVal) ? DEFAULT_CONFIG['hc' + k] : Math.max(0, Math.min(15, rawVal));
@@ -2101,8 +2349,8 @@ function saveTournamentSettings(e) {
   const statusEl = document.getElementById('settingsSavedNotice');
   if (statusEl) {
     statusEl.textContent = '✓ Opgeslagen!';
-    setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2500);
   }
+  closeSettingsModal();
 }
 
 function generateRandomPouleResults() {
@@ -2529,7 +2777,8 @@ function clearAllPlayers() {
 }
 
 function loadSamplePlayers() {
-  if (state.players.length > 0 && !confirm('Huidige spelerslijst vervangen door 32 voorbeeldspelers?')) return;
+  const maxPConfirm = Math.min(32, Math.max(8, parseInt(getCfg().maxPlayers, 10) || 40));
+  if (state.players.length > 0 && !confirm(`Huidige spelerslijst vervangen door ${maxPConfirm} voorbeeldspelers?`)) return;
   const sample = [
     ["Ruben van Dijk", 1685], ["Timo de Groot", 1601], ["Sander Hendriks", 1599], ["Jeroen Vermeer", 1501],
     ["Niels Bosman", 1490], ["Koen van Leeuwen", 1460], ["Bram Koster", 1425], ["Lars Willems", 1395],
@@ -2540,7 +2789,9 @@ function loadSamplePlayers() {
     ["Robin Janssen", 940], ["Tim van Beek", 915], ["Laura Meijer", 895], ["Kevin Kok", 870],
     ["Bart Prins", 849], ["Bram Meijer", 834], ["Anouk Dijkstra", 815], ["Nick Scholten", 795]
   ];
-  state.players = sample.map((item, idx) => ({
+  const maxP = Math.max(8, parseInt(getCfg().maxPlayers, 10) || 40);
+  const limitedSample = sample.slice(0, maxP);
+  state.players = limitedSample.map((item, idx) => ({
     id: 'p_sample_' + idx,
     name: item[0],
     rating: item[1]
@@ -2551,6 +2802,10 @@ function loadSamplePlayers() {
 }
 
 function exportPlayersCSV() {
+  const sampleBtn = document.getElementById('loadSampleBtn');
+  if (sampleBtn) {
+    sampleBtn.textContent = `Voorbeeldlijst laden (${Math.min(32, maxP)} spelers)`;
+  }
   const sorted = [...state.players].sort((a, b) => b.rating - a.rating);
   let csv = "Positie;Naam;Rating;Licentieklasse\n";
   sorted.forEach((p, idx) => {
@@ -4665,6 +4920,7 @@ function closeFinalStandingsModal() {
 
 function renderAll() {
   applyTournamentSettingsUI();
+  updateGroupButtons();
   renderPlayers();
   renderPoules();
   renderFinals();
@@ -5948,6 +6204,404 @@ function refreshMobileTableData(isPreview = false) {
   }
 }
 
+
+function onTournamentFormatChanged() {
+  const fmt = document.getElementById('cfgTournamentFormat')?.value || 'single_pool';
+  const hcSel = document.getElementById('cfgHandicapEnabled');
+  if (hcSel && fmt === 'ab_poules') {
+    hcSel.value = 'no';
+  }
+}
+
+function applyTournamentPreset(presetKey) {
+  const prev = getCfg();
+  if (presetKey === 'montferland') {
+    state.config = {
+      ...prev,
+      tournamentFormat: 'ab_poules',
+      handicapEnabled: false,
+      tournamentName: 'Montferland Open Tafeltenniskampioenschap 2026',
+      groupACapacity: 20,
+      colorTheme: 'default',
+      ...COLOR_PRESETS.default
+    };
+  } else {
+    state.config = {
+      ...prev,
+      tournamentFormat: 'single_pool',
+      handicapEnabled: true,
+      tournamentName: 'Oranjebitter Tafeltennistoernooi 2026',
+      colorTheme: 'orange',
+      ...COLOR_PRESETS.orange
+    };
+  }
+  saveState();
+  applyTournamentSettingsUI();
+  renderAll();
+  const statusEl = document.getElementById('settingsSavedNotice');
+  if (statusEl) {
+    statusEl.textContent = '✓ Profiel toegepast!';
+    setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2500);
+  }
+}
+
+// Wrap getHandicapInfo to respect handicapEnabled
+const _baseGetHandicapInfo = getHandicapInfo;
+getHandicapInfo = function(p1, p2) {
+  if (!getCfg().handicapEnabled) {
+    return { diff: 0, points: 0, receiverSide: 0, receiverName: '', label: '' };
+  }
+  return _baseGetHandicapInfo(p1, p2);
+};
+
+// Read-only QR overview (?overzicht=1)
+let roActiveTab = 'search';
+let roSearchTerm = '';
+let roSelectedPlayerId = null;
+let roPollTimer = null;
+
+function getReadOnlyOverviewUrl() {
+  const cfg = getCfg();
+  const base = (cfg.publicAppUrl || window.location.href.split('?')[0].split('#')[0]).trim();
+  const sep = base.includes('?') ? '&' : '?';
+  const syncUrl = (cfg.syncWebAppUrl || '').trim();
+  const syncParam = syncUrl ? `&sync=${encodeURIComponent(syncUrl)}` : '';
+  return `${base}${sep}overzicht=1${syncParam}`;
+}
+
+function renderReadOnlyQrBanner() {
+  const box = document.getElementById('readonlyQrBannerContainer');
+  if (!box) return;
+  const cfg = getCfg();
+  const roUrl = getReadOnlyOverviewUrl();
+  const roQrImg = getQrImageUrl(roUrl);
+  box.innerHTML = `
+    <div style="border:2px solid #2563eb; background:#eff6ff; border-radius:10px; padding:12px 14px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;">
+      <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; flex:1; min-width:240px;">
+        <img src="${roQrImg}" alt="QR Alleen-lezen Overzicht" style="width:92px; height:92px; border-radius:8px; border:1px solid #bfdbfe; background:#fff; padding:4px;">
+        <div>
+          <div style="font-size:0.96rem; font-weight:800; color:#1e3a8a;">👀 Algemene Spelers- &amp; Publieks-QR (alleen lezen)</div>
+          <p style="font-size:0.8rem; color:#1e40af; margin-top:2px; max-width:440px;">
+            Hang deze QR-code op bij de bar of ingang. Spelers zoeken hun naam op en zien live hun poule, stand en tafel — <strong>zonder</strong> iets te kunnen wijzigen.
+          </p>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; min-width:190px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="openReadOnlyOverviewPreview()">👀 Open alleen-lezen weergave</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="printReadOnlyQrPoster()">🖨️ Print publieks-QR poster</button>
+      </div>
+    </div>
+  `;
+}
+
+const _baseRenderTableQrModalContent = renderTableQrModalContent;
+renderTableQrModalContent = function() {
+  renderReadOnlyQrBanner();
+  _baseRenderTableQrModalContent();
+};
+
+function printReadOnlyQrPoster() {
+  const sheet = document.getElementById('qrPosterPrintSheet');
+  if (!sheet) return;
+  const cfg = getCfg();
+  const roUrl = getReadOnlyOverviewUrl();
+  const roQrImg = getQrImageUrl(roUrl);
+  sheet.innerHTML = `
+    <h1>🏓 ${escapeHtml(cfg.tournamentName)}</h1>
+    <h2>Live Standen, Uitslagen &amp; Tafelindeling</h2>
+    <img src="${roQrImg}" alt="QR Live Overzicht">
+    <p><strong>Scan deze QR-code met je telefoon</strong> om live je poule, stand, volgende wedstrijd en tafel te bekijken.</p>
+    <p style="font-size:0.9rem; color:#475569;">(Alleen-lezen weergave — uitslagen invullen gebeurt via het QR-kaartje bij de tafel)</p>
+    <div class="qr-poster-url">${escapeHtml(roUrl)}</div>
+  `;
+  document.body.classList.remove('printing-attendance', 'printing-qr');
+  document.body.classList.add('printing-qr-poster');
+  const cleanup = () => {
+    document.body.classList.remove('printing-qr-poster');
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  window.print();
+  setTimeout(cleanup, 1500);
+}
+
+function openReadOnlyOverviewPreview() {
+  closeTableQrModal();
+  enterReadOnlyOverviewMode(true);
+}
+
+function exitReadOnlyOverviewMode() {
+  if (roPollTimer) { clearInterval(roPollTimer); roPollTimer = null; }
+  document.body.classList.remove('readonly-overview-mode');
+  renderAll();
+}
+
+function enterReadOnlyOverviewMode(isPreview = false) {
+  document.body.classList.remove('mobile-table-mode');
+  document.body.classList.add('readonly-overview-mode');
+  renderReadOnlyOverviewView(isPreview, '');
+  if (!isPreview) {
+    if (roPollTimer) clearInterval(roPollTimer);
+    roPollTimer = setInterval(() => {
+      if (document.body.classList.contains('readonly-overview-mode')) {
+        refreshReadOnlyOverviewData(false);
+      }
+    }, 10000);
+  }
+}
+
+function refreshReadOnlyOverviewData(isPreview = false) {
+  const qSync = new URLSearchParams(window.location.search).get('sync') || '';
+  const url = ((getCfg().syncWebAppUrl || qSync) || '').trim();
+  if (url) {
+    fetch(`${url}${url.includes('?') ? '&' : '?'}overzicht=1&_t=${Date.now()}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.ok && data.state && Array.isArray(data.state.players)) {
+          const mergedUrl = (data.state.config && data.state.config.syncWebAppUrl) || url;
+          state = {
+            ...state,
+            ...data.state,
+            config: { ...DEFAULT_CONFIG, ...(data.state.config || {}), syncWebAppUrl: mergedUrl }
+          };
+          normalizeFinalsScheduleTables();
+          renderReadOnlyOverviewView(isPreview, '');
+        } else {
+          renderReadOnlyOverviewView(isPreview, data?.error || '');
+        }
+      })
+      .catch(() => renderReadOnlyOverviewView(isPreview, 'Geen live verbinding met Google Sheet.'));
+  } else {
+    loadState();
+    renderReadOnlyOverviewView(isPreview, '');
+  }
+}
+
+function setRoTab(tabKey, isPreview = false) {
+  roActiveTab = tabKey;
+  renderReadOnlyOverviewView(isPreview, '');
+}
+
+function onRoSearchInput(val, isPreview = false) {
+  roSearchTerm = val;
+  if (!val.trim()) roSelectedPlayerId = null;
+  renderReadOnlyOverviewView(isPreview, '');
+  const inp = document.getElementById('roSearchInputField');
+  if (inp) {
+    inp.focus();
+    const len = inp.value.length;
+    inp.setSelectionRange(len, len);
+  }
+}
+
+function selectRoPlayer(pid, isPreview = false) {
+  roSelectedPlayerId = pid;
+  renderReadOnlyOverviewView(isPreview, '');
+}
+
+function renderRoPlayerDetailHtml(playerId) {
+  const p = getPlayerById(playerId);
+  if (!p) return '';
+  let foundPoule = null, foundRank = null, foundStats = null;
+  (state.poules || []).forEach(poule => {
+    if (poule.playerIds.includes(playerId)) {
+      foundPoule = poule;
+      const stList = computePouleStandings(poule);
+      const idx = stList.findIndex(x => x.player && x.player.id === playerId);
+      if (idx !== -1) { foundRank = idx + 1; foundStats = stList[idx]; }
+    }
+  });
+  if (!foundPoule) return `<div class="mob-card"><strong>${escapeHtml(p.name)}</strong> is nog niet ingedeeld.</div>`;
+  const reqGames = getRequiredGamesForPoule(foundPoule);
+  const matchesHtml = (foundPoule.matches || [])
+    .filter(m => m.p1Id === playerId || m.p2Id === playerId)
+    .map(m => {
+      const oppId = m.p1Id === playerId ? m.p2Id : m.p1Id;
+      const opp = getPlayerById(oppId)?.name || '?';
+      const s1 = parseInt(m.s1, 10), s2 = parseInt(m.s2, 10);
+      const done = !isNaN(s1) && !isNaN(s2) && s1 >= 0 && s2 >= 0 && (s1 + s2 === reqGames);
+      const myScore = m.p1Id === playerId ? s1 : s2;
+      const oppScore = m.p1Id === playerId ? s2 : s1;
+      return `<div class="ro-match-card ${done ? 'done' : 'upcoming'}"><div class="ro-match-top"><span>Ronde ${m.round}</span><span><strong>Tafel ${foundPoule.table}</strong></span></div><div class="ro-match-names"><span>vs ${escapeHtml(opp)}</span><span class="ro-score-pill ${done ? 'done' : ''}">${done ? `${myScore} – ${oppScore}` : 'Nog te spelen'}</span></div></div>`;
+    }).join('');
+  return `<div class="mob-card" style="border-color:#3b82f6;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div><h2 style="font-size:1.15rem;font-weight:800;">${escapeHtml(p.name)}</h2><div style="font-size:0.82rem;color:#93c5fd;font-weight:600;">${escapeHtml(foundPoule.shortName)} • Tafel ${foundPoule.table}</div></div><div style="text-align:right;"><div style="font-size:0.74rem;color:#94a3b8;">Stand</div><div style="font-size:1.1rem;font-weight:800;color:#4ade80;">#${foundRank} (${foundStats ? foundStats.points : 0} pnt)</div></div></div>${matchesHtml}</div>`;
+}
+
+function renderReadOnlyOverviewView(isPreview = false, customError = '') {
+  const appEl = document.getElementById('readonlyOverviewApp');
+  if (!appEl) return;
+  const cfg = getCfg();
+  const previewBanner = isPreview
+    ? `<div style="background:#1e3a8a;color:#dbeafe;padding:8px 12px;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;"><span>👀 Voorbeeld: alleen-lezen weergave</span><button type="button" class="btn btn-outline btn-sm" onclick="exitReadOnlyOverviewMode()">← Terug naar beheer</button></div>`
+    : '';
+  let bodyHtml = '';
+  if (!state.generated) {
+    bodyHtml = `<div class="mob-card" style="text-align:center;padding:24px;"><p style="font-weight:700;margin-bottom:8px;">Het toernooischema is nog niet gestart.</p><button type="button" class="btn btn-primary btn-sm" onclick="refreshReadOnlyOverviewData(${isPreview})">🔄 Vernieuwen</button></div>`;
+  } else if (roActiveTab === 'search') {
+    const q = roSearchTerm.trim().toLowerCase();
+    const sortedPlayers = [...state.players].sort((a, b) => a.name.localeCompare(b.name, 'nl', { sensitivity: 'base' }));
+    const matches = q ? sortedPlayers.filter(p => p.name.toLowerCase().includes(q)) : sortedPlayers;
+    bodyHtml = `<div class="mob-card"><div style="font-size:0.86rem;font-weight:700;margin-bottom:8px;">🔎 Zoek jouw naam</div><input type="text" id="roSearchInputField" class="ro-search-input" placeholder="Typ je naam..." value="${escapeHtml(roSearchTerm)}" oninput="onRoSearchInput(this.value, ${isPreview})"><div style="max-height:190px;overflow-y:auto;">${matches.map(p => `<button type="button" class="ro-player-chip ${roSelectedPlayerId === p.id ? 'selected' : ''}" onclick="selectRoPlayer('${p.id}', ${isPreview})">${escapeHtml(p.name)}</button>`).join('')}</div></div>${roSelectedPlayerId ? renderRoPlayerDetailHtml(roSelectedPlayerId) : ''}`;
+  } else if (roActiveTab === 'poules') {
+    bodyHtml = buildLivePoulesPageHtml(0) || '<div class="mob-card">Geen gegevens.</div>';
+  } else {
+    bodyHtml = `<div class="mob-card" style="text-align:center;color:#94a3b8;">Gebruik de tabs <strong>Zoek mij</strong> of <strong>Poules &amp; Standen</strong> voor het actuele overzicht.</div>`;
+  }
+  appEl.innerHTML = `${previewBanner}<div class="mob-header"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><h1>🏓 ${escapeHtml(cfg.tournamentName)}</h1><p><span class="ro-readonly-badge">👀 Alleen lezen • Live overzicht</span></p></div><button type="button" class="btn btn-header btn-sm" onclick="refreshReadOnlyOverviewData(${isPreview})">🔄 Ververs</button></div></div>${customError ? `<div class="mob-card" style="border-color:#f59e0b;color:#fde68a;font-size:0.8rem;">⚠️ ${escapeHtml(customError)}</div>` : ''}<div class="ro-tabs" style="grid-template-columns:repeat(2,1fr);"><button type="button" class="ro-tab-btn ${roActiveTab === 'search' ? 'active' : ''}" onclick="setRoTab('search', ${isPreview})">🔎 Zoek mij</button><button type="button" class="ro-tab-btn ${roActiveTab === 'poules' ? 'active' : ''}" onclick="setRoTab('poules', ${isPreview})">📋 Poules &amp; Standen</button></div>${bodyHtml}`;
+}
+
+
+
+function toggleSplitABSectionUI() {
+  const sel = document.getElementById('cfgSplitABEnabled');
+  const grp = document.getElementById('splitABCapacityGroup');
+  if (!sel || !grp) return;
+  grp.style.display = sel.value === 'yes' ? 'flex' : 'none';
+}
+
+function selectGroup(groupKey) {
+  state.selectedGroup = (groupKey === 'B') ? 'B' : 'A';
+  saveState();
+  updateGroupButtons();
+  renderPoules();
+  renderFinals();
+}
+
+function updateGroupButtons() {
+  const bar = document.getElementById('groupSwitcherBar');
+  const cfg = getCfg();
+  const isAB = Boolean(cfg.splitABEnabled) && state.generated;
+  if (bar) {
+    const activeTab = document.querySelector('.tab-btn.active')?.dataset?.tab || 'tab-players';
+    bar.style.display = (isAB && (activeTab === 'tab-poules' || activeTab === 'tab-finals')) ? 'flex' : 'none';
+  }
+  const btnA = document.getElementById('btnSelectGroupA');
+  const btnB = document.getElementById('btnSelectGroupB');
+  const info = document.getElementById('groupInfoText');
+  if (!btnA || !btnB || !info) return;
+  if (state.selectedGroup === 'B') {
+    btnA.className = 'group-btn';
+    btnB.className = 'group-btn active-b';
+    info.innerHTML = 'Je bekijkt nu de <strong>B-Poule</strong>';
+  } else {
+    btnA.className = 'group-btn active-a';
+    btnB.className = 'group-btn';
+    info.innerHTML = 'Je bekijkt nu de <strong>A-Poule</strong>';
+  }
+}
+
+const _baseSwitchTab = switchTab;
+switchTab = function(tabId) {
+  _baseSwitchTab(tabId);
+  updateGroupButtons();
+};
+
+const _baseExecuteGenerateTournament = executeGenerateTournament;
+executeGenerateTournament = function() {
+  const cfg = getCfg();
+  if (!cfg.splitABEnabled) {
+    return _baseExecuteGenerateTournament();
+  }
+  const nGroups = Math.max(2, Math.min(16, parseInt(cfg.numGroups, 10) || 8));
+  const maxT = Math.max(2, parseInt(cfg.totalTables, 10) || 8);
+  const aCap = Math.max(2, Math.min(state.players.length, parseInt(cfg.groupACapacity, 10) || 20));
+  if (state.generated && !confirm('Bestaande groepsindeling en ingevoerde uitslagen overschrijven?')) return;
+
+  const sorted = [...state.players].sort((a, b) => b.rating - a.rating);
+  const playersA = sorted.slice(0, aCap);
+  const playersB = sorted.slice(aCap);
+
+  const halfGroups = Math.max(1, Math.floor(nGroups / 2));
+  const midT = Math.max(1, Math.ceil(maxT / 2));
+  const startTB = Math.min(maxT, midT + 1);
+
+  const poulesAIds = snakeDistribute(playersA, halfGroups);
+  const poulesBIds = playersB.length > 0 ? snakeDistribute(playersB, Math.max(1, nGroups - halfGroups)) : [];
+
+  const poulesA = poulesAIds.map((pIds, idx) => {
+    const tNum = (idx % midT) + 1;
+    return {
+      id: `A_G_${idx + 1}`,
+      pool: 'A',
+      name: `A-Poule Groep ${idx + 1}`,
+      shortName: `A-Groep ${idx + 1}`,
+      table: tNum,
+      playerIds: pIds,
+      matches: generateRoundRobinMatches(pIds, `A_G_${idx + 1}`, tNum)
+    };
+  });
+
+  const poulesB = poulesBIds.map((pIds, idx) => {
+    const span = Math.max(1, maxT - startTB + 1);
+    const tNum = startTB + (idx % span);
+    return {
+      id: `B_G_${idx + 1}`,
+      pool: 'B',
+      name: `B-Poule Groep ${idx + 1}`,
+      shortName: `B-Groep ${idx + 1}`,
+      table: tNum,
+      playerIds: pIds,
+      matches: generateRoundRobinMatches(pIds, `B_G_${idx + 1}`, tNum)
+    };
+  });
+
+  state.poules = [...poulesA, ...poulesB];
+  state.selectedGroup = 'A';
+
+  const useQf = halfGroups >= 2;
+  state.finals = {
+    qf: useQf ? [
+      { id: 'OB_qf1', label: 'KF1', desc: 'Kwartfinale 1', table: 1, s1: '', s2: '' },
+      { id: 'OB_qf2', label: 'KF2', desc: 'Kwartfinale 2', table: Math.min(maxT, 2), s1: '', s2: '' },
+      { id: 'OB_qf3', label: 'KF3', desc: 'Kwartfinale 3', table: Math.min(maxT, 3), s1: '', s2: '' },
+      { id: 'OB_qf4', label: 'KF4', desc: 'Kwartfinale 4', table: Math.min(maxT, 4), s1: '', s2: '' }
+    ] : [],
+    sf: [
+      { id: 'OB_sf1', label: 'Halve Finale 1', desc: 'Halve Finale 1', table: 1, s1: '', s2: '' },
+      { id: 'OB_sf2', label: 'Halve Finale 2', desc: 'Halve Finale 2', table: Math.min(maxT, 2), s1: '', s2: '' }
+    ],
+    final: [
+      { id: 'OB_fin', label: '🏆 Finale (1e / 2e plaats)', desc: 'Winnaar HF1 vs Winnaar HF2', table: 1, s1: '', s2: '' }
+    ],
+    place3: [], place4: [], place5: []
+  };
+
+  normalizeFinalsScheduleTables();
+  state.generated = true;
+  saveState();
+  renderAll();
+  switchTab('tab-poules');
+};
+
+const _baseRenderPoules = renderPoules;
+renderPoules = function() {
+  if (!getCfg().splitABEnabled || !state.generated) {
+    return _baseRenderPoules();
+  }
+  const origPoules = state.poules;
+  const grp = state.selectedGroup === 'B' ? 'B' : 'A';
+  const filtered = (origPoules || []).filter((p, i) => {
+    if (p.pool) return p.pool === grp;
+    const half = Math.ceil((origPoules || []).length / 2);
+    return grp === 'A' ? i < half : i >= half;
+  });
+  state.poules = filtered;
+  try {
+    _baseRenderPoules();
+  } finally {
+    state.poules = origPoules;
+  }
+};
+
+function toggleHandicapSectionUI() {
+  const sel = document.getElementById('cfgHandicapEnabled');
+  const sec = document.getElementById('handicapSettingsSection');
+  if (!sel || !sec) return;
+  const enabled = sel.value !== 'no';
+  sec.style.display = enabled ? 'block' : 'none';
+  sec.querySelectorAll('input').forEach(inp => { inp.disabled = !enabled; });
+}
+
 // Init
 loadState();
 if (ensureTablePins()) {
@@ -5963,7 +6617,11 @@ if (syncQuery) {
     localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(state.config));
   } catch (_) {}
 }
-if (tafelQuery && !isNaN(parseInt(tafelQuery, 10))) {
+const overviewQuery = urlParams.get('overzicht');
+if (overviewQuery === '1' || overviewQuery === 'true') {
+  enterReadOnlyOverviewMode(false);
+  refreshReadOnlyOverviewData(false);
+} else if (tafelQuery && !isNaN(parseInt(tafelQuery, 10))) {
   const tNum = parseInt(tafelQuery, 10);
   enterMobileTableMode(tNum, codeQuery, false);
   refreshMobileTableData(false);
